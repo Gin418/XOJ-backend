@@ -32,7 +32,8 @@ spring:
   servlet:
     multipart:
       # 大小限制
-      max-file-size: 10MB
+      max-file-size: 20MB
+      max-request-size: 20MB
   cloud:
     nacos:
       discovery:
@@ -46,7 +47,7 @@ server:
   address: 0.0.0.0
   port: 8104
   servlet:
-    context-path: /api/judge
+    context-path: /judge
     # cookie 30 天过期
     session:
       cookie:
@@ -63,6 +64,13 @@ mybatis-plus:
       logic-not-delete-value: 0 # 逻辑未删除值（默认为 0）
 # 代码沙箱配置
 codesandbox:
-  type: remote
+  type: thirdParty
+# OSS 配置（judge 直连 OSS 下载题目测试点，与 question-service 使用同一 bucket；
+# 建议通过环境变量注入，避免密钥入库）
+aliyun:
+  access-key-id: ${ALIYUN_ACCESS_KEY_ID:}
+  access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET:}
+  oss-endpoint: ${ALIYUN_OSS_ENDPOINT:}
+  oss-region: ${ALIYUN_OSS_REGION:}
 knife4j:
   enable: true

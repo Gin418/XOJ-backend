@@ -4,6 +4,8 @@ import com.oj.model.entity.Competition;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
+import java.util.Date;
+
 @Data
 public class CompetitionVO {
 
@@ -13,14 +15,14 @@ public class CompetitionVO {
 
     private String description;
 
-    private String startTime;
+    private Date startTime;
 
-    private String endTime;
+    private Date endTime;
 
     /**
      * 封榜时间（封榜后排名不再更新）
      */
-    private String freezeTime;
+    private Date freezeTime;
 
     /**
      * 是否允许赛后提交（0 不允许、1 允许）
@@ -32,7 +34,22 @@ public class CompetitionVO {
      */
     private Integer isRevealed;
 
+    /**
+     * 封榜状态（0 未封榜、1 已封榜）
+     */
+    private Integer isFrozen;
+
     private String status;
+
+    /**
+     * 竞赛规则类型（ACM 赛制 / OI 赛制）
+     */
+    private String ruleType;
+
+    /**
+     * 组织 id（null 表示不属于任何组织的个人竞赛）
+     */
+    private Long organizationId;
 
     public static Competition voToObj(CompetitionVO competitionVO) {
         if (competitionVO == null) {

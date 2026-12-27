@@ -35,6 +35,8 @@ create table if not exists question
     content     text                               null comment '内容',
     tags        varchar(1024)                      null comment '标签列表（json 数组）',
     description text                               null comment '题目说明',
+    inputFormat text                               null comment '输入格式',
+    outputFormat text                              null comment '输出格式',
     submitNum   int      default 0                 not null comment '题目提交数',
     acceptedNum int      default 0                 not null comment '题目通过数',
     judgeCase   text                               null comment '判题用例（json 数组）',
@@ -56,13 +58,14 @@ create table if not exists question_submit
     language   varchar(128)                       not null comment '编程语言',
     code       text                               not null comment '用户代码',
     judgeInfo  text                               null comment '判题信息（json 对象）',
+    caseResults text                              null comment '逐用例执行结果（json 数组，元素结构 JudgeCaseResult）',
     codeSize   int      default 0                 not null comment '代码大小',
     questionId bigint                             not null comment '题目 id',
     competitionId bigint                          null comment '竞赛 id（null 表示题库提交）',
     status     varchar(52) default ''             not null comment '判题状态',
     userId     bigint                             not null comment '创建用户 id',
-    createTime datetime default CURRENT_TIMESTAMP not null comment '创建时间',
-    updateTime datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
+    createTime datetime(3) default CURRENT_TIMESTAMP(3) not null comment '创建时间（毫秒精度，首杀/罚时按提交先后判定）',
+    updateTime datetime(3) default CURRENT_TIMESTAMP(3) not null on update CURRENT_TIMESTAMP(3) comment '更新时间',
     isDelete   tinyint  default 0                 not null comment '是否删除',
     index idx_questionId (questionId),
     index idx_competitionId (competitionId),
@@ -119,17 +122,21 @@ create table if not exists competition
     id               bigint auto_increment comment 'id' primary key,
     competitionTitle varchar(256)                       null comment '竞赛标题',
     description      text                               null comment '描述',
-    startTime        varchar(52)                        null comment '开始时间',
-    endTime          varchar(52)                        null comment '结束时间',
-    freezeTime       varchar(52)                        null comment '封榜时间（封榜后排名不再更新）',
+    startTime        datetime                           null comment '开始时间',
+    endTime          datetime                           null comment '结束时间',
+    freezeTime       datetime                           null comment '封榜时间（封榜后排名不再更新）',
     allowSubmitAfterEnd tinyint  default 0             not null comment '是否允许赛后提交（0 不允许、1 允许）',
     isRevealed       tinyint  default 0                 not null comment '是否揭榜（0 未揭榜、1 已揭榜）',
+    isFrozen         tinyint  default 0                 not null comment '封榜状态（0 未封榜、1 已封榜）',
     questionIds      varchar(1024)                      null comment '题目 id 列表（英文逗号分隔）',
     status           varchar(52)  default ''            not null comment '状态',
+    ruleType         varchar(32)  default 'ACM'         not null comment '竞赛规则类型（ACM 赛制 / OI 赛制）',
     userId           bigint                             null comment '创建用户 id',
+    organizationId   bigint                             null comment '组织 id（null 表示不属于任何组织的个人竞赛）',
     createTime       datetime default CURRENT_TIMESTAMP not null comment '创建时间',
     updateTime       datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
-    isDelete         tinyint  default 0                 not null comment '是否删除'
+    isDelete         tinyint  default 0                 not null comment '是否删除',
+    index idx_organizationId (organizationId)
 ) comment '竞赛' collate = utf8mb4_unicode_ci;
 
 -- 用户竞赛关系表（用户参加了哪些竞赛，硬删除）
@@ -156,7 +163,7 @@ create table if not exists competition_question
     submitNum           int      default 0           not null comment '提交数',
     acceptedNum         int      default 0           not null comment '通过数',
     firstAcceptedUserId bigint                       null comment '第一个通过的用户 id',
-    firstAcceptedTime   datetime                     null comment '首个通过用户的提交时间',
+    firstAcceptedTime   datetime(3)                  null comment '首个通过用户的提交时间（毫秒精度）',
     createTime    datetime default CURRENT_TIMESTAMP not null comment '创建时间',
     updateTime    datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
     index idx_competitionId (competitionId),
@@ -219,6 +226,17 @@ alter table discussion
 alter table discussion
     drop column tags;
 
+-- 存量库升级：题目提交表新增逐用例执行结果字段
+alter table question_submit
+    add column caseResults text null comment '逐用例执行结果（json 数组，元素结构 JudgeCaseResult）' after judgeInfo;
+
+-- 存量库升级：题目表新增输入格式、输出格式字段
+alter table question
+    add column inputFormat text null comment '输入格式' after description;
+
+alter table question
+    add column outputFormat text null comment '输出格式' after inputFormat;
+
 -- 消息表（系统通知 / 私信）
 create table if not exists message
 (
@@ -254,4 +272,89 @@ create table if not exists conversation
 -- 存量库升级：竞赛表新增是否揭榜字段
 alter table competition
     add column isRevealed tinyint default 0 not null comment '是否揭榜（0 未揭榜、1 已揭榜）' after allowSubmitAfterEnd;
+
+-- 存量库升级：竞赛表新增封榜状态字段（封榜时间到达后由定时任务自动置为已封榜）
+alter table competition
+    add column isFrozen tinyint default 0 not null comment '封榜状态（0 未封榜、1 已封榜）' after isRevealed;
+
+-- 存量库升级：竞赛表新增规则类型字段（存量数据默认为 ACM 赛制）
+alter table competition
+    add column ruleType varchar(32) default 'ACM' not null comment '竞赛规则类型（ACM 赛制 / OI 赛制）' after status;
+
+-- 组织表（所有者信息存于 user_organization 关联表 role=owner）
+create table if not exists organization
+(
+    organizationId   bigint auto_increment comment '组织 id' primary key,
+    organizationName varchar(256)                       not null comment '组织名称',
+    description      varchar(512)                       null comment '组织简介',
+    avatar           varchar(1024)                      null comment '组织头像',
+    createTime       datetime default CURRENT_TIMESTAMP not null comment '创建时间',
+    updateTime       datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
+    isDelete         tinyint  default 0                 not null comment '是否删除'
+) comment '组织' collate = utf8mb4_unicode_ci;
+
+-- 存量库升级：组织表字段改名（id -> organizationId、name -> organizationName）
+alter table organization
+    change column id organizationId bigint auto_increment comment '组织 id',
+    change column name organizationName varchar(256) not null comment '组织名称';
+
+-- 存量库升级：组织表删除 userId 列（所有者信息改为从 user_organization 关联表按 role=owner 查询）
+alter table organization
+    drop column userId;
+
+-- 用户组织关系表（用户加入了哪些组织，硬删除）
+create table if not exists user_organization
+(
+    id             bigint auto_increment comment 'id' primary key,
+    organizationId bigint                             not null comment '组织 id',
+    userId         bigint                             not null comment '用户 id',
+    role           varchar(32) default 'member'       not null comment '角色：owner 所有者、admin 管理员、member 普通成员',
+    createTime     datetime default CURRENT_TIMESTAMP not null comment '创建时间',
+    updateTime     datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
+    unique key uk_user_organization (userId, organizationId),
+    index idx_organizationId (organizationId),
+    index idx_userId (userId)
+) comment '用户组织关系' collate = utf8mb4_unicode_ci;
+
+-- 存量库升级：用户组织关系表新增角色字段
+alter table user_organization
+    add column role varchar(32) default 'member' not null comment '角色：owner 所有者、admin 管理员、member 普通成员' after userId;
+
+-- 组织加入申请表（硬删除，撤销申请时删除记录；被拒绝后重新申请时重置状态）
+create table if not exists organization_apply
+(
+    id             bigint auto_increment comment 'id' primary key,
+    organizationId bigint                             not null comment '组织 id',
+    userId         bigint                             not null comment '申请用户 id',
+    status         varchar(32) default 'pending'      not null comment '申请状态：pending 待审核、approved 已同意、rejected 已拒绝',
+    createTime     datetime default CURRENT_TIMESTAMP not null comment '申请时间',
+    updateTime     datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
+    unique key uk_user_organization_apply (userId, organizationId),
+    index idx_organizationId (organizationId),
+    index idx_userId (userId)
+) comment '组织加入申请' collate = utf8mb4_unicode_ci;
+
+-- 存量库升级：竞赛表时间字段改为 datetime（空字符串先置空，避免转换失败）
+update competition set startTime = null where startTime = '';
+update competition set endTime = null where endTime = '';
+update competition set freezeTime = null where freezeTime = '';
+
+alter table competition
+    modify column startTime datetime null comment '开始时间',
+    modify column endTime datetime null comment '结束时间',
+    modify column freezeTime datetime null comment '封榜时间（封榜后排名不再更新）';
+
+-- 存量库升级：题目提交表时间列改为毫秒精度 datetime(3)（首杀/罚时按提交先后判定）
+alter table question_submit
+    modify column createTime datetime(3) default CURRENT_TIMESTAMP(3) not null comment '创建时间（毫秒精度，首杀/罚时按提交先后判定）',
+    modify column updateTime datetime(3) default CURRENT_TIMESTAMP(3) not null on update CURRENT_TIMESTAMP(3) comment '更新时间';
+
+-- 存量库升级：竞赛题目关系表首杀时间列改为毫秒精度 datetime(3)
+alter table competition_question
+    modify column firstAcceptedTime datetime(3) null comment '首个通过用户的提交时间（毫秒精度）';
+
+-- 存量库升级：竞赛表新增组织 id 字段及索引（null 表示不属于任何组织的个人竞赛）
+alter table competition
+    add column organizationId bigint null comment '组织 id（null 表示不属于任何组织的个人竞赛）' after userId,
+    add index idx_organizationId (organizationId);
 

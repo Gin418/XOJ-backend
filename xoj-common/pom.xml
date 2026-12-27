@@ -25,6 +25,12 @@
             <!-- 请将 'the-latest-version' 替换为最新版本号：https://mvnrepository.com/artifact/com.aliyun/dysmsapi20170525 -->
             <version>4.6.0</version>
         </dependency>
+        <!-- Feign 请求头转发拦截器所需，与 xoj-service-client 的 openfeign 3.1.5 对应 -->
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-core</artifactId>
+            <version>11.8</version>
+        </dependency>
     </dependencies>
 
     <artifactId>xoj-common</artifactId>

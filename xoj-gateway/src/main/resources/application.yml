@@ -12,18 +12,32 @@ spring:
           uri: lb://xoj-user-service
           predicates:
             - Path=/api/user/**
+          filters:
+            - StripPrefix=1
         - id: xoj-question-service
           uri: lb://xoj-question-service
           predicates:
             - Path=/api/question/**
+          filters:
+            - StripPrefix=1
         - id: xoj-judge-service
           uri: lb://xoj-judge-service
           predicates:
             - Path=/api/judge/**
+          filters:
+            - StripPrefix=1
         - id: xoj-competition-service
           uri: lb://xoj-competition-service
           predicates:
             - Path=/api/competition/**
+          filters:
+            - StripPrefix=1
+        - id: xoj-organization-service
+          uri: lb://xoj-organization-service
+          predicates:
+            - Path=/api/organization/**
+          filters:
+            - StripPrefix=1
   application:
     name: xoj-gateway
   main:

@@ -45,6 +45,16 @@ public class Question implements Serializable {
     private String description;
 
     /**
+     * 输入格式
+     */
+    private String inputFormat;
+
+    /**
+     * 输出格式
+     */
+    private String outputFormat;
+
+    /**
      * 题目提交数
      */
     private Integer submitNum;

@@ -26,6 +26,10 @@ public class GatewayConsts {
     public static final String ERROR_LOST_TOKEN = "GATEWAY_LOST_TOKEN";
     public static final String ERROR_UNKNOWN = "GATEWAY_UNKNOWN";
     public static final String HEADER_TOKEN = "uc-token";
+    /**
+     * 网关自动续签后，通过该响应头将新 token 返回给前端
+     */
+    public static final String HEADER_NEW_TOKEN = "X-New-Token";
 
     /**
      * 未登录时网关透传给下游服务的占位用户 id（哨兵值，非真实用户）

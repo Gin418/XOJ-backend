@@ -35,6 +35,11 @@ public class QuestionSubmit implements Serializable {
     private String judgeInfo;
 
     /**
+     * 逐用例执行结果（json 数组，元素结构 JudgeCaseResult：testCaseName/time/memory/status/orderNo）
+     */
+    private String caseResults;
+
+    /**
      * 题目 id
      */
     private Long questionId;

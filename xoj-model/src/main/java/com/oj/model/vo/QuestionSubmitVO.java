@@ -1,5 +1,6 @@
 package com.oj.model.vo;
 
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.oj.model.entity.QuestionSubmit;
 import com.oj.model.enums.EnumVo;
@@ -10,6 +11,7 @@ import org.springframework.beans.BeanUtils;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 题目提交封装类
@@ -36,6 +38,11 @@ public class QuestionSubmitVO implements Serializable {
      * 判题信息
      */
     private JudgeInfo judgeInfo;
+
+    /**
+     * 逐用例执行结果（元素结构 JudgeCaseResult：testCaseName/time/memory/status/orderNo）
+     */
+    private List<JudgeCaseResult> caseResults;
 
     /**
      * 题目 id
@@ -118,6 +125,10 @@ public class QuestionSubmitVO implements Serializable {
         }
         String judgeInfoStr = questionSubmit.getJudgeInfo();
         questionSubmitVO.setJudgeInfo(JSONUtil.toBean(judgeInfoStr, JudgeInfo.class));
+        if (StrUtil.isNotBlank(questionSubmit.getCaseResults())) {
+            questionSubmitVO.setCaseResults(
+                    JSONUtil.toList(questionSubmit.getCaseResults(), JudgeCaseResult.class));
+        }
         return questionSubmitVO;
     }
 

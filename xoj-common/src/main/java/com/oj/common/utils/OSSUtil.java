@@ -10,7 +10,10 @@ import com.aliyun.oss.common.comm.SignVersion;
 import com.aliyun.oss.model.GetObjectRequest;
 import com.aliyun.oss.model.PutObjectRequest;
 import com.aliyun.oss.model.PutObjectResult;
+import com.oj.common.common.ErrorCode;
+import com.oj.common.enums.MediaTypeEnum;
 import com.oj.common.enums.OSSEnum;
+import com.oj.common.exception.BusinessException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
@@ -85,6 +88,28 @@ public class OSSUtil {
             throw new RuntimeException("上传文件到OSS失败(网络异常)", ce);
         }
         return ossEnum.rawUrl + objectName;
+    }
+
+    /**
+     * 上传图片 / 视频到 OSS，按媒体类型分目录存储，上传前校验文件扩展名
+     *
+     * @param file      前端 multipart 上传的文件
+     * @param mediaType 媒体类型（IMAGE 图片 / VIDEO 视频）
+     * @return OSS 访问地址
+     */
+    public static String uploadMedia(MultipartFile file, MediaTypeEnum mediaType) throws Exception {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "上传文件不能为空");
+        }
+        String name = file.getOriginalFilename();
+        if (name == null || !name.contains(".")) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "文件名缺少扩展名");
+        }
+        String ext = name.substring(name.lastIndexOf(".") + 1).toLowerCase();
+        if (!mediaType.contains(ext)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "不支持的" + mediaType.desc + "格式: " + ext);
+        }
+        return uploadFile(file, OSSEnum.USER, mediaType.dir);
     }
 
     public static void downloadFile(String objectName, OSSEnum ossEnum, String filePath) {

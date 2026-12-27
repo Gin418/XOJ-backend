@@ -1,6 +1,7 @@
 package com.oj.common.utils;
 
 import cn.hutool.jwt.JWT;
+import cn.hutool.jwt.JWTPayload;
 import cn.hutool.jwt.JWTUtil;
 import cn.hutool.jwt.JWTValidator;
 
@@ -24,6 +25,11 @@ public class JwtUtil {
      * token 过期时间：30 天（毫秒），与 session 超时保持一致
      */
     private static final long EXPIRE_TIME = 30L * 24 * 60 * 60 * 1000;
+
+    /**
+     * token 剩余有效期低于该阈值（秒）时自动续签新 token：3 天
+     */
+    private static final long REFRESH_THRESHOLD_SECONDS = 3L * 24 * 60 * 60;
 
     /**
      * 用户登录时生成 token
@@ -76,5 +82,35 @@ public class JwtUtil {
         jwt.setKey(SECRET.getBytes(StandardCharsets.UTF_8));
         Object userId = jwt.getPayload("userId");
         return userId == null ? null : Long.valueOf(userId.toString());
+    }
+
+    /**
+     * 获取 token 剩余有效时间（秒）
+     *
+     * @param token
+     * @return token 无 exp 字段、解析失败或已过期时返回 0
+     */
+    public static long getRemainSeconds(String token) {
+        try {
+            JWT jwt = JWTUtil.parseToken(token);
+            Object exp = jwt.getPayload(JWTPayload.EXPIRES_AT);
+            if (exp == null) {
+                return 0;
+            }
+            long remain = Long.parseLong(exp.toString()) - System.currentTimeMillis() / 1000;
+            return remain < 0 ? 0 : remain;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /**
+     * 判断 token 是否需要续签（剩余有效期低于阈值）
+     *
+     * @param token
+     * @return
+     */
+    public static boolean needRefresh(String token) {
+        return getRemainSeconds(token) < REFRESH_THRESHOLD_SECONDS;
     }
 }

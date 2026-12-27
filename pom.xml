@@ -17,6 +17,7 @@
         <module>xoj-user-service</module>
         <module>xoj-judge-service</module>
         <module>xoj-competition-service</module>
+        <module>xoj-organization-service</module>
     </modules>
     <properties>
         <java.version>1.8</java.version>

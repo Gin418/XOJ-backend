@@ -24,7 +24,7 @@ public class LoginUserUtil {
     public static final String LOGIN_USER_ID_ATTRIBUTE = "LOGIN_USER_ID";
 
     /**
-     * 根据 token 从 Redis 中获取登录用户信息（供 user-service、gateway 等服务复用）
+     * 根据 token 从 Redis 中获取登录用户信息（供 user-service、xojgateway 等服务复用）
      *
      * @param stringRedisTemplate
      * @param token               token

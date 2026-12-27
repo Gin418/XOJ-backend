@@ -50,14 +50,14 @@ public class LoginInterceptor implements HandlerInterceptor {
             userRole = request.getHeader(GatewayHeaderConsts.HEADER_USER_ROLE);
         }
 
-        GatewayHeaderContext gatewayHeaderContext = GatewayHeaderContext.builder()
+        GatewayHeaderContext xojgatewayHeaderContext = GatewayHeaderContext.builder()
                 .UC_TOKEN(ucToken)
                 .TRACE_ID(traceId)
                 .X_USER_ID(userId)
                 .X_USER_NAME(userName)
                 .X_USER_ROLE(userRole)
                 .build();
-        GatewayHeaderUtil.threadLocal.set(gatewayHeaderContext);
+        GatewayHeaderUtil.threadLocal.set(xojgatewayHeaderContext);
 
         return HandlerInterceptor.super.preHandle(request, response, handler);
     }

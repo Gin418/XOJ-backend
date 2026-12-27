@@ -5,6 +5,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 竞赛提交记录视图
@@ -48,6 +49,11 @@ public class CompetitionSubmitVO implements Serializable {
     private JudgeInfo judgeInfo;
 
     /**
+     * 逐用例执行结果（元素结构 JudgeCaseResult：testCaseName/time/memory/status/orderNo）
+     */
+    private List<JudgeCaseResult> caseResults;
+
+    /**
      * 代码文件大小（字节）
      */
     private Long codeSize;
@@ -58,7 +64,7 @@ public class CompetitionSubmitVO implements Serializable {
     private Long userId;
 
     /**
-     * 提交代码（仅自己提交的代码返回，他人提交的为 null）
+     * 提交代码（列表接口不返回，仅提交详情接口对管理员或提交者本人返回）
      */
     private String code;
 

@@ -15,6 +15,11 @@ public class JudgeInfo {
     private String message;
 
     /**
+     * 测试用例总数
+     */
+    private Integer totalTestCaseCount;
+
+    /**
      * 消耗内存(KB)
      */
     private Long memory;

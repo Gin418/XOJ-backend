@@ -1,6 +1,8 @@
 HELP.md
 application-*.yml
 .gitignore
+.nacos-data/
+.rabbitmq-data/
 .qoder-tmp/
 mvnw*
 download/

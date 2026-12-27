@@ -29,6 +29,11 @@
             <artifactId>knife4j-openapi2-spring-boot-starter</artifactId>
             <version>4.3.0</version>
         </dependency>
+        <!-- 消费判题结果事件，增量更新竞赛排名缓存 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.oj</groupId>
             <artifactId>xoj-model</artifactId>

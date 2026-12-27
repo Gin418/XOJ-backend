@@ -46,7 +46,7 @@ public class GatewayHeaderUtil {
      */
     public static Long getUserId() {
         return Optional.ofNullable(threadLocal.get())
-                .map(gatewayHeaderContext -> gatewayHeaderContext.getX_USER_ID())
+                .map(xojgatewayHeaderContext -> xojgatewayHeaderContext.getX_USER_ID())
                 .orElse(0L);
     }
 
@@ -57,7 +57,7 @@ public class GatewayHeaderUtil {
      */
     public static String getUserName() {
         return Optional.ofNullable(threadLocal.get())
-                .map(gatewayHeaderContext -> gatewayHeaderContext.getX_USER_NAME())
+                .map(xojgatewayHeaderContext -> xojgatewayHeaderContext.getX_USER_NAME())
                 .orElse("");
     }
 
@@ -68,7 +68,7 @@ public class GatewayHeaderUtil {
      */
     public static String getUserRole() {
         return Optional.ofNullable(threadLocal.get())
-                .map(gatewayHeaderContext -> gatewayHeaderContext.getX_USER_ROLE())
+                .map(xojgatewayHeaderContext -> xojgatewayHeaderContext.getX_USER_ROLE())
                 .orElse("");
     }
 
@@ -79,7 +79,7 @@ public class GatewayHeaderUtil {
      */
     public static String getToken() {
         return Optional.ofNullable(threadLocal.get())
-                .map(gatewayHeaderContext -> gatewayHeaderContext.getUC_TOKEN())
+                .map(xojgatewayHeaderContext -> xojgatewayHeaderContext.getUC_TOKEN())
                 .orElse("");
     }
 
@@ -90,7 +90,7 @@ public class GatewayHeaderUtil {
      */
     public static String getTraceId() {
         return Optional.ofNullable(threadLocal.get())
-                .map(gatewayHeaderContext -> gatewayHeaderContext.getTRACE_ID())
+                .map(xojgatewayHeaderContext -> xojgatewayHeaderContext.getTRACE_ID())
                 .orElse("");
     }
 

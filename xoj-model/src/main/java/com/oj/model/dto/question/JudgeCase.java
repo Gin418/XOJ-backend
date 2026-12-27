@@ -9,6 +9,11 @@ import lombok.Data;
 public class JudgeCase {
 
     /**
+     * 测试点名称（文件名去掉 .in 后缀，如 test1；判题机读取用例时填充，题目编辑流程不传）
+     */
+    private String name;
+
+    /**
      * 输入用例
      */
     private String input;

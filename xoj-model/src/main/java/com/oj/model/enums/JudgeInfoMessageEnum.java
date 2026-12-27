@@ -11,9 +11,9 @@ import java.util.stream.Collectors;
  */
 public enum JudgeInfoMessageEnum {
 
-    COMPILING("Compiling", "编译中"),
+    COMPILING("Compiling", "正在编译"),
     WAITING_JUDGE("Waiting_Judge", "等待判题"),
-    JUDGING("Judging", "判题中"),
+    JUDGING("Judging", "正在测评"),
     ACCEPTED("Accepted", "答案正确"),
     WRONG_ANSWER("Wrong_Answer", "答案错误"),
     COMPILE_ERROR("Compile_Error", "编译错误"),
